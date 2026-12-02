@@ -41,7 +41,7 @@ For the detailed requirement mapping and work sequence, see [docs/execution-plan
 
 ## Current status
 
-The backend and Angular starter applications, PostgreSQL container setup, security/CORS foundation, API documentation, and API-health connection check are scaffolded. Property, client, inquiry, and login features are not implemented yet.
+The backend and Angular starter applications, PostgreSQL schema, protected Property and Client CRUD APIs, initial Inquiry workflow, database-backed session login, opt-in BCrypt demo-account seeding, CSRF protection, security/CORS foundation, and API documentation are implemented. Persisted CRM CRUD round-trip tests, and CRM screens remain.
 
 | Component | Selected version |
 |---|---|
@@ -78,7 +78,23 @@ cp .env.example .env
 docker compose up -d db
 ```
 
-With Podman, use `podman compose up -d db` if its Compose provider is installed. The database is bound to localhost only. The credentials in `.env.example` are for local development and must not be used in a deployed environment. Flyway is configured for migrations; no business tables exist yet.
+With Podman, use `podman compose up -d db` if its Compose provider is installed. The database is bound to localhost only. The credentials in `.env.example` are for local development and must not be used in a deployed environment. Flyway creates the CRM tables and the demo organization.
+
+To seed local ADMIN and AGENT accounts, set each role's `DEMO_*_EMAIL` and `DEMO_*_PASSWORD` values in your ignored `.env` file before starting the backend. Both values for a role are required together. The seeder creates an account only if that email is not already present; it does not reset existing passwords (to start over, run `docker compose down -v` and start again). Leave the values blank when no demo accounts are wanted.
+
+**Demo accounts for the defense** (local development values only; never use them in a deployed environment). Put these in `.env`:
+
+```dotenv
+DEMO_ADMIN_EMAIL=admin@demo.test
+DEMO_ADMIN_PASSWORD=Admin12345!
+DEMO_AGENT_EMAIL=agent@demo.test
+DEMO_AGENT_PASSWORD=Agent12345!
+```
+
+| Role | Email | Password | Can do |
+|---|---|---|---|
+| ADMIN | `admin@demo.test` | `Admin12345!` | Everything: create/delete properties, assign agents, delete clients, see all inquiries |
+| AGENT | `agent@demo.test` | `Agent12345!` | Edit only properties assigned to them; manage clients; work with inquiries on their properties |
 
 ### Run the backend
 
@@ -94,9 +110,11 @@ set +a
 
 Make sure `JAVA_HOME` and `PATH` select a JDK (not only a JRE); use JDK 21 for the reproducible baseline.
 
-The API listens on `http://localhost:8080`. Verify the first connected endpoint at `http://localhost:8080/api/health`; the OpenAPI UI will be available at `http://localhost:8080/swagger-ui.html`. The health endpoint and API documentation are public; other requests require authentication. Login and demo accounts have not been implemented yet.
+The API listens on `http://localhost:8080`. Verify the first connected endpoint at `http://localhost:8080/api/health`; the OpenAPI UI will be available at `http://localhost:8080/swagger-ui.html`. Health and API documentation are public; `GET /api/auth/csrf` provides the CSRF cookie needed before `POST /api/auth/login`. Authenticated clients can use `GET /api/auth/me` and `POST /api/auth/logout`. Business APIs require a session; ADMIN/AGENT permissions are enforced with `@PreAuthorize` (see docs/execution-plan.md).
 
 ### Run the frontend
+
+The frontend needs the database **and** the backend running (three terminals in total: database, backend, frontend). If the login page says "No se pudo conectar con el servidor", the backend is not running.
 
 In another terminal:
 

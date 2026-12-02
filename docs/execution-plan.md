@@ -1,133 +1,199 @@
 # Execution Plan
 
-## Objective
+## Goal
 
-Deliver a demonstrable, reproducible real-estate CRM that satisfies all assignment requirements (R1–R12) by the applicable submission date. Prioritize a correct end-to-end business workflow and the course rubric over commercial features.
+Build a small, demonstrable real-estate CRM that satisfies the course requirements and is ready to run as an MVP. Work through the numbered steps in order; each step is a checklist and should be considered complete only when its exit check passes.
 
-## Product boundaries
+The plan ends when the MVP is built, tested, documented, and can be started reliably. Submission and defense preparation are included in the final step because the project must be explainable and reproducible, not just implemented.
 
-**In scope:** one seeded organization; ADMIN and AGENT roles; property and client CRUD; inquiries connecting clients and properties; authentication; a basic dashboard; PostgreSQL persistence; Spring Boot REST API; Angular SPA; validation, API documentation, and setup documentation.
+## MVP boundary
 
-**Not in scope:** public listing website, self-service organization signup, production multi-tenancy, subscriptions, messaging integrations, appointments, contracts, payments, property operations, maps, advanced analytics, and AI features.
+**Included:** one seeded organization; ADMIN and AGENT roles; property and client CRUD; inquiries connecting clients and properties; login; a basic dashboard; PostgreSQL persistence; Spring Boot REST API; Angular SPA; validation, API documentation, and clean setup instructions.
 
-The MVP relationship model should include at least Organization, User, Property, Client, and Inquiry. Keep the model no larger than needed to implement the required workflow. Confirm field definitions, ownership, and deletion rules with the team before database migrations are established.
+**Not included:** public listing website, self-service organization signup, production multi-tenancy, subscriptions, messaging integrations, appointments, contracts, payments, property operations, maps, advanced analytics, and AI features.
 
-## Constraints and open decisions
+The initial domain should have at least three related persisted entities and a one-to-many relationship. The planning model is Organization, User, Property, Client, and Inquiry. Keep the actual model as small as possible while supporting the approved workflow.
 
-| Item | Status / action |
-|---|---|
-| Java | Assignment requires JDK 21 or higher (LTS); scaffold targets Java 21. Local machine has JDK 25. |
-| Spring Boot, Angular, PostgreSQL | Initial scaffold uses Spring Boot 4.1.2, Angular CLI 22.2.5 / Angular 22, and PostgreSQL 18. Check Educa for prescribed versions and adjust if needed. |
-| Node.js | Angular 22 requires a supported Node version; scaffold generation used the installed runtime despite its one-patch engine warning. Use Node 22.22.3 or another officially supported release for validation. |
-| Persistence/schema | Spring Data JPA and Flyway selected for the initial scaffold, following planning notes. |
-| Authentication | JWT or session remains open; protected routes currently require authentication, but no login mechanism/accounts are implemented. |
-| Password hashing | Use BCrypt for the course deliverable. Inject/use Spring Security's `PasswordEncoder` abstraction so post-course adoption of Argon2id does not require algorithm-specific changes in account/authentication logic. |
-| Topic approval | Confirm with the professor if not already done; the stated October 15 notification date has passed. |
-| Team and defense date | Confirm both members, availability, and which final-session deadline applies. |
-| AI record | Create and maintain `AI.md`; preserve prompts unedited as required. |
+## Constraints to settle
 
-Do not silently treat an unresolved choice as settled. Record the choice in this plan or README when made.
+- [ ] Confirm the topic was accepted by the professor if it has not already been submitted.
+- [ ] Check Educa for the required Spring Boot, Angular, and PostgreSQL versions; update the scaffold if needed before feature work.
+- [ ] Confirm team members and the applicable submission/defense session.
+- [ ] Review the working domain, permission, and deletion defaults below with the team before treating them as final.
+- [x] Choose session authentication as the course-compatible default; revisit only if course guidance requires a different approach.
 
-## Milestones
+Current scaffold versions: Spring Boot 4.1.2, Angular CLI 22.2.5 / Angular 22, PostgreSQL 18, Java 21 target, Maven Wrapper 3.10.0. Validate these against Educa rather than assuming they are the course-prescribed versions. Angular 22 also requires a supported Node version (22.22.3 or another version listed by Angular).
 
-Dates below adapt the assignment's suggested milestones to the current planning date, October 30, 2026. They are working targets; the professor's requirements and applicable delivery date take precedence.
+### Working domain defaults
 
-### 1. Confirm constraints and bootstrap — October 30 to November 1
+These are initial implementation defaults based on the planning notes; the team should confirm them before the product rules are considered final.
 
-- [ ] Confirm topic approval, team members, submission session, and exact versions from Educa.
-- [ ] Create the GitHub repository and ensure both students can contribute.
-- [x] Generate the Spring Boot and Angular applications using current stable versions (recheck against Educa).
-- [x] Establish PostgreSQL development configuration without committing `.env` credentials.
-- [x] Add basic run/build instructions and record scaffold versions.
-- [x] Add an API health endpoint, a protected-by-default security baseline, restricted CORS, BCrypt encoder, and OpenAPI UI configuration.
-- [x] Verify backend tests, Angular tests/build, and PostgreSQL container startup; smoke-test the API health response.
-- [ ] Ensure both students can run the starter locally.
-- **Exit check:** both applications build; PostgreSQL starts; both students can run the starter locally.
+| Entity | Initial data | Relationships |
+|---|---|---|
+| Organization | One seeded demo agency | Has users, properties, clients, and inquiries |
+| User | Name, case-insensitive unique email, BCrypt hash, ADMIN/AGENT role, active flag | Belongs to one organization; may be assigned properties/inquiries |
+| Property | Title, description, type, sale/rent, positive price, 3-letter currency code, city, status | Belongs to organization; optional assigned agent; may have inquiries |
+| Client | Name, optional email/phone, internal notes | Belongs to organization; may have inquiries |
+| Inquiry | Status, internal notes, timestamps | Links one client and one property; optional assigned agent |
 
-### 2. Domain model and first API vertical slice — November 2 to November 5
+- **Implemented permissions (simplified for the deadline):** ADMIN creates/deletes properties, assigns agents (`PUT /api/properties/{id}/agent`), deletes clients, and sees every inquiry. AGENT reads all properties and clients, creates/updates clients, edits only properties assigned to them, and creates/reads/updates status only on inquiries for their properties or assigned to them. No `/api/users` endpoint; accounts come from the demo seeder.
+- Clients are shared within the single organization. Agents can work with inquiries assigned to them or associated with their assigned properties; backend checks must enforce this when those endpoints are implemented.
+- Organization and user records are not hard-deleted in the MVP. Property or client deletion is rejected while inquiries reference the record; database foreign keys use restrictive deletion.
+- Persist enum values as language-neutral uppercase codes. Display labels are translated in Angular.
+- Property create/update does not accept `organizationId` or `agentId` from the client; assignment is a separate authorized operation.
 
-- [ ] Agree on entity relationships and first-pass fields.
-- [ ] Create database schema/migrations and seed only non-sensitive demo data.
-- [ ] Implement Property persistence, DTOs, validation, service, and REST controller.
-- [ ] Add API error responses and correct status codes for the implemented endpoints.
-- [ ] Add OpenAPI/Swagger and verify it is browser-accessible.
-- [ ] Exercise the property API against PostgreSQL.
-- **Exit check:** property create/list/detail/update/delete works end-to-end through the API; no business rules reside in controllers.
+```mermaid
+erDiagram
+    ORGANIZATION ||--o{ USER : has
+    ORGANIZATION ||--o{ PROPERTY : owns
+    ORGANIZATION ||--o{ CLIENT : manages
+    ORGANIZATION ||--o{ INQUIRY : receives
+    USER o|--o{ PROPERTY : assigned
+    USER o|--o{ INQUIRY : handles
+    PROPERTY ||--o{ INQUIRY : attracts
+    CLIENT ||--o{ INQUIRY : submits
+```
 
-### 3. Complete required API and data model — November 6 to November 11
+## Numbered implementation checklist
 
-- [ ] Implement Client CRUD and confirm full CRUD exists for at least two entities.
-- [ ] Implement the Inquiry relationship and its initial status workflow.
-- [ ] Add at least three related persisted entities and verify foreign-key behavior.
-- [ ] Standardize Bean Validation and JSON errors, including not-found and conflict/invalid-reference cases.
-- [ ] Review HTTP statuses and Swagger coverage against R1–R5.
-- **Exit check:** core API works with PostgreSQL; CRUD, relationships, validation, error responses, and documentation are demonstrable.
+### 1. Confirm constraints and make the starter runnable
 
-### 4. Security and first connected SPA slice — November 12 to November 19
+- [x] Generate the Spring Boot and Angular applications.
+- [x] Add local PostgreSQL Compose configuration and keep local credentials out of Git.
+- [x] Add the API health endpoint, BCrypt `PasswordEncoder` bean, restricted-origin CORS baseline, and OpenAPI UI configuration.
+- [x] Add a small Angular API-health check with visible loading, success, and failure states.
+- [x] Verify backend tests, frontend tests/build, database startup, and live health/Swagger responses.
+- [ ] Confirm the official dependency versions on Educa and change the scaffold if necessary.
+- [ ] Have both team members run the starter locally.
 
-- [ ] Add Spring Security, BCrypt, seeded ADMIN/AGENT accounts, and role-based API authorization.
-- [ ] Choose and implement JWT or session authentication.
-- [ ] Restrict CORS to the configured Angular origin.
-- [ ] Create Angular login and session handling, HttpClient API access, and route guards.
-- [ ] Connect at least one property list screen to the live API.
-- [ ] Verify unauthorized and forbidden cases in both API and UI behavior.
-- **Exit check:** sign-in works; backend role restrictions are verified; Angular can load protected API data; CORS is not wildcarded.
+**Exit check:** both applications build, PostgreSQL starts, `/api/health` returns `200`, Swagger UI opens, and both team members can run the starter.
 
-### 5. Finish business workflow and SPA — November 20 to November 26
+### 2. Agree on the domain model and database rules
 
-- [ ] Complete property and client list, detail, create/edit, and delete screens.
-- [ ] Add inquiry creation linking an existing client and property; update inquiry status.
-- [ ] Add a basic dashboard with useful counts.
-- [ ] Ensure there are at least four distinct screens, including login, listing, form, and detail/dashboard.
-- [ ] Add visible loading, empty, validation, and error states.
-- [ ] Verify agent ownership and admin access rules on the server.
-- **Exit check:** a complete demo workflow succeeds for both roles and required UI/API states are visible.
+- [x] Draft the entities, relationships, fields, status values, ownership policy, and deletion behavior.
+- [x] Implement the initial PostgreSQL schema and seed one demo organization.
+- [x] Draft the ER diagram and working model defaults.
+- [ ] Review and confirm the draft with both students.
 
-### 6. Stabilize, document, and rehearse — November 27 to December 2
+**Exit check:** both students confirm and can explain the model, ownership, and deletion rules. The draft model/schema is in place; team review remains open.
 
-- [ ] Run the test plan and resolve critical failures.
-- [ ] Test a clean-machine setup using only the README.
-- [ ] Complete README prerequisites, database initialization, run/test commands, and demo account instructions.
-- [ ] Complete `AI.md` with tools and unedited prompts.
-- [ ] Confirm commits from both members and add the professor as repository collaborator.
-- [ ] Rehearse the full demo, an error/authorization scenario, and a small live code change.
-- [ ] Create and verify the required final tag/commit; submit by the correct session deadline.
-- **Exit check:** clean startup and full demo work, both students can explain the code, repository and submission artifacts are complete.
+### 3. Create the database schema and one property API vertical slice
 
-## Suggested implementation order
+- [x] Add an initial Flyway migration for the working schema.
+- [x] Configure JPA entities and Property repository.
+- [x] Add property request/response DTOs and Bean Validation.
+- [x] Implement the property service and REST controller; keep business rules out of controllers.
+- [x] Implement create, list, detail, update, and delete with appropriate HTTP statuses.
+- [x] Add service/controller tests for seeded-organization handling, CRUD status codes, missing records, conflicts, and invalid input.
+- [x] Verify Flyway/JPA schema compatibility against a running PostgreSQL instance.
+- [ ] Add persistence-level tests for property read/write and delete restrictions.
 
-Build vertical slices in this sequence:
+**Exit check:** property CRUD works through the API against PostgreSQL, validation rejects bad requests, and tests verify success and failure cases. API/service behavior and schema compatibility are tested; a full persisted CRUD round-trip and foreign-key delete test remain.
 
-1. Bootstrap and API health connection check (scaffolded and validated; see T-00 through T-00d in the test plan).
-2. Property persistence → service → DTO/controller → validation/error response → API check.
-3. Client CRUD and shared conventions.
-4. Inquiry creation and status update using existing property/client references.
-5. Authentication and backend authorization.
-6. Angular login and one protected property screen.
-7. Remaining Angular screens and dashboard.
-8. End-to-end verification, documentation, and defense rehearsal.
+### 4. Complete the required API and relational workflow
 
-Each slice should be small enough to review, commit, and explain. Split work between students by coherent vertical features and pair-review security/domain boundaries; avoid separating work only into “frontend person” and “backend person.”
+- [x] Implement full Client CRUD using the established layering and DTO conventions.
+- [x] Add client request validation, normalization for optional contact fields, and tests for client CRUD routes.
+- [x] Implement Inquiry creation linking existing Client and Property records.
+- [x] Implement inquiry listing/detail and the minimum status-update workflow.
+- [x] Reject invalid/missing relationship IDs and prevent cross-organization references.
+- [x] Add uniform JSON error responses for validation, not-found, and data-conflict cases.
+- [x] Standardize JSON responses for authentication/authorization failures when role-based authorization is implemented.
+- [x] Verify CRUD HTTP verbs and the applicable `200`, `201`, `204`, `400`, `401`, and `404` responses.
+- [x] Verify `403 Forbidden` responses after implementing role-based authorization (MockMvc tests).
+- [x] Verify all migrations and entity/repository mappings against PostgreSQL.
+- [x] Review the OpenAPI document for implemented routes and request DTOs.
 
-## Definition of done
+**Exit check:** at least two entities have complete CRUD; the inquiry relationship works; the API meets R1–R5 and has meaningful tests and browsable documentation. Property and Client CRUD and the initial Inquiry workflow are implemented; end-to-end authenticated persistence checks and role-based `403` verification remain.
 
-- All R1–R12 assignment requirements have evidence in the test plan or demo checklist.
-- API uses correct verbs/statuses and layered DTO/service/repository design.
-- Passwords are BCrypt-hashed; roles are enforced by the backend; CORS is restricted.
-- Password hashing uses the `PasswordEncoder` boundary; Argon2id is deferred until after the course and requires an explicit migration path for existing BCrypt hashes.
-- Angular uses HttpClient, routing/guards, validated forms, and visible loading/error states.
-- The database and applications can be started on a clean machine by following the README.
-- Both group members have meaningful commits and can explain and modify any part of the application.
-- AI use and unedited prompts are recorded in `AI.md`.
-- The final repository reference and tag/commit are ready for Educa submission.
+### 5. Implement authentication and backend authorization
 
-## Risks to manage
+- [x] Select and record session authentication.
+- [x] Add persistent ADMIN and AGENT accounts and an opt-in, repeatable local demo-account seed using environment variables.
+- [x] Hash and verify passwords through Spring Security's `PasswordEncoder` abstraction; use BCrypt for the course deliverable.
+- [x] Ensure account/authentication code does not call BCrypt-specific APIs directly.
+- [x] Require authentication for protected API routes.
+- [x] Enforce ADMIN/AGENT permissions in the backend (`@PreAuthorize` on controllers).
+- [x] Enforce agent ownership on every relevant lookup and mutation (`PropertyAccess`, `InquiryAccess`; agent filter on inquiry list); do not trust agent or organization IDs supplied by the client.
+- [x] Keep CORS limited to the configured frontend origin; test permitted and rejected origins.
+- [x] Test valid/invalid login, session persistence, logout, CSRF, and missing credentials (`401`).
+- [x] Test insufficient-role access (`403`) after role authorization is implemented.
 
-| Risk | Mitigation |
-|---|---|
-| Official dependency versions arrive late or differ from current defaults | Check Educa before scaffolding; pin compatible versions and avoid upgrades during feature work. |
-| Scope grows toward a commercial SaaS/public portal | Use the explicit out-of-scope list; require a rubric or validated user need for additions. |
-| Security is implemented only in Angular | Test protected API endpoints directly with each role and without credentials. |
-| Integration happens too late | Connect Angular to the first API vertical slice before duplicating patterns. |
-| Team members cannot defend code they did not write | Use reviewable commits, shared walkthroughs, and cross-feature live-change practice. |
-| Final setup is machine-specific | Rehearse from a clean environment and document every prerequisite/configuration step. |
+**Exit check:** both roles can authenticate; backend role and ownership authorization is tested independently of Angular; BCrypt is used through the replaceable encoder boundary; CORS is not wildcarded. Session authentication and login are in place; role/ownership enforcement and Angular integration remain.
+
+### 6. Connect Angular authentication and the first protected feature
+
+- [x] Add typed API access through Angular `HttpClient`.
+- [x] Implement login, session/token handling, logout, and credential attachment for API requests.
+- [x] Add route guards for authenticated and role-specific routes.
+- [x] Connect the property list to the live API.
+- [x] Show loading, empty, and recoverable error states.
+- [x] Handle expired/invalid authentication without silently displaying success-shaped fallback data.
+- [x] Add frontend tests for route guards and the API interceptor (credentials, CSRF header, 401 redirect). Component tests for forms/login still open.
+
+**Exit check:** a user can log in and load a protected property list; direct API access still respects backend authorization.
+
+### 7. Build the minimum complete CRM screens
+
+- [x] Build property list, detail, create/edit form, and delete flow.
+- [x] Build client list, detail, create/edit form, and delete flow.
+- [x] Build an inquiry view with creation and status update using existing property/client records.
+- [x] Build a basic dashboard with a small set of useful counts.
+- [x] Ensure the SPA includes at least login, listing, create/edit form, and detail or dashboard screens.
+- [x] Add client-side form validation that complements—not replaces—backend validation.
+- [x] Make loading, empty, success, validation, and error states visible.
+- [ ] Check keyboard access, visible focus, labels, contrast, and a narrow mobile viewport (labels/focus styles in place; manual pass pending).
+- [x] Keep persisted enum/status values language-neutral; translate display labels in the UI.
+
+**Exit check:** the UI supports the complete sign-in → property/client → inquiry workflow and meets R8–R10.
+
+### 8. Verify the complete behavior against the test plan
+
+- [ ] Complete the requirement-linked cases in [test-plan.md](test-plan.md).
+- [ ] Run backend unit and integration tests, including database/migration, validation, authorization, and error cases.
+- [ ] Run frontend unit/component tests, including guards, forms, loading/error states, and API interactions.
+- [ ] Test ADMIN, AGENT, unauthenticated, and forbidden scenarios through the API and UI.
+- [ ] Test invalid references, not-found IDs, and attempts to access another agent's records.
+- [ ] Fix regressions caused by the implementation and rerun affected tests.
+- [ ] Record the run date, commit, test commands, and results in the test plan.
+
+**Exit check:** required behavior has passing evidence, and no known blocker remains in the core workflow or security checks.
+
+### 9. Make setup and project records reproducible
+
+- [ ] Complete the root README with exact prerequisites, versions, database startup, migration behavior, backend/frontend commands, and test commands.
+- [ ] Document how local demo accounts are created and reset without publishing real credentials.
+- [ ] Follow the README on a clean machine or clean environment and correct missing steps.
+- [ ] Keep `AI.md` current with AI tools and original, unedited prompts as required by the assignment.
+- [ ] Confirm both students have genuine, meaningful commits and can explain the full application.
+- [ ] Verify no `.env`, passwords, tokens, private data, or unnecessary generated files are tracked.
+- [ ] Add the professor as repository collaborator as required by the assignment.
+
+**Exit check:** a clean environment can start the database, backend, and frontend using only the documented steps, and the repository meets R11–R12.
+
+### 10. MVP readiness and course handoff
+
+- [ ] Run the complete test suite and a final clean-start smoke test.
+- [ ] Rehearse the full demo: login, both roles, property/client CRUD, inquiry workflow, and at least one error/authorization case.
+- [ ] Practice one small live code change and have both students explain the relevant code.
+- [ ] Confirm the final branch and repository contents; create the required final tag/commit for Educa.
+- [ ] Submit the repository link, final tag/commit, team/topic details, and AI declaration by the applicable deadline.
+
+**MVP ready when:** the required workflow runs reliably from a clean setup, R1–R12 have evidence, the final test-plan entries are current, and both students can demonstrate and explain the system.
+
+## After the course: password algorithm migration
+
+Argon2id is deliberately deferred until after the graded project unless the professor explicitly approves its use. When ready to adopt it:
+
+- [ ] Select and review Argon2id parameters and runtime dependencies.
+- [ ] Preserve the ability to verify existing BCrypt password hashes during migration.
+- [ ] Define and test an explicit migration path, such as re-encoding a user's password after successful authentication.
+- [ ] Roll out the new encoder only after migration behavior and recovery cases are verified.
+
+## Working principles and risks
+
+- Deliver small, reviewable vertical slices; connect the frontend early rather than building all backend features in isolation.
+- Both students should work across features and review each other's security/domain decisions; avoid a permanent frontend/backend knowledge split.
+- Keep multi-tenant production guarantees out of scope. An `organizationId` column alone does not provide tenant isolation.
+- If Educa prescribes different versions, update them before feature implementation and rerun the starter checks.
+- Reject scope additions that do not satisfy a course requirement or a validated MVP workflow.

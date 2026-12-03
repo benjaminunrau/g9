@@ -17,12 +17,12 @@ The initial domain should have at least three related persisted entities and a o
 ## Constraints to settle
 
 - [ ] Confirm the topic was accepted by the professor if it has not already been submitted.
-- [ ] Check Educa for the required Spring Boot, Angular, and PostgreSQL versions; update the scaffold if needed before feature work.
+- [x] Check Educa for the required Spring Boot, Angular, and PostgreSQL versions; update the scaffold if needed before feature work.
 - [ ] Confirm team members and the applicable submission/defense session.
 - [ ] Review the working domain, permission, and deletion defaults below with the team before treating them as final.
 - [x] Choose session authentication as the course-compatible default; revisit only if course guidance requires a different approach.
 
-Current scaffold versions: Spring Boot 4.1.2, Angular CLI 22.2.5 / Angular 22, PostgreSQL 18, Java 21 target, Maven Wrapper 3.10.0. Validate these against Educa rather than assuming they are the course-prescribed versions. Angular 22 also requires a supported Node version (22.22.3 or another version listed by Angular).
+Current scaffold versions: Spring Boot 4.1.2, Angular CLI 22.2.5 / Angular 22, PostgreSQL 18, Java 21 target, Maven Wrapper 3.10.0. These were validated against the versions published on Educa (2026-12-02). Angular 22 also requires a supported Node version (22.22.3 or another version listed by Angular).
 
 ### Working domain defaults
 
@@ -63,7 +63,7 @@ erDiagram
 - [x] Add the API health endpoint, BCrypt `PasswordEncoder` bean, restricted-origin CORS baseline, and OpenAPI UI configuration.
 - [x] Add a small Angular API-health check with visible loading, success, and failure states.
 - [x] Verify backend tests, frontend tests/build, database startup, and live health/Swagger responses.
-- [ ] Confirm the official dependency versions on Educa and change the scaffold if necessary.
+- [x] Confirm the official dependency versions on Educa and change the scaffold if necessary.
 - [ ] Have both team members run the starter locally.
 
 **Exit check:** both applications build, PostgreSQL starts, `/api/health` returns `200`, Swagger UI opens, and both team members can run the starter.
@@ -161,13 +161,13 @@ erDiagram
 
 ### 9. Make setup and project records reproducible
 
-- [ ] Complete the root README with exact prerequisites, versions, database startup, migration behavior, backend/frontend commands, and test commands.
-- [ ] Document how local demo accounts are created and reset without publishing real credentials.
-- [ ] Follow the README on a clean machine or clean environment and correct missing steps.
+- [x] Complete the root README with exact prerequisites, versions, database startup, migration behavior, backend/frontend commands, and test commands.
+- [x] Document how local demo accounts are created and reset without publishing real credentials.
+- [x] Follow the README on a clean machine or clean environment and correct missing steps.
 - [ ] Keep `AI.md` current with AI tools and original, unedited prompts as required by the assignment.
 - [ ] Confirm both students have genuine, meaningful commits and can explain the full application.
 - [ ] Verify no `.env`, passwords, tokens, private data, or unnecessary generated files are tracked.
-- [ ] Add the professor as repository collaborator as required by the assignment.
+- [x] Add the professor as repository collaborator as required by the assignment.
 
 **Exit check:** a clean environment can start the database, backend, and frontend using only the documented steps, and the repository meets R11–R12.
 

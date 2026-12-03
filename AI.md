@@ -3,7 +3,7 @@
 AI assistants used:
 
 - GitHub Copilot SDK in VS Code (2026-10-30 and 2026-10-31): reviewing the assignment/planning documents, project documentation, initial Spring Boot and Angular scaffolds, the health check, the Property/Client/Inquiry APIs and session authentication.
-- Claude Code (CLI), model Claude Sonnet 5.5 (2026-12-01 and 2026-12-02): auditing the docs against the assignment PDF, backend role/ownership authorization (`@PreAuthorize`, `PropertyAccess`, `InquiryAccess`, agent assignment, `GET /api/users/agents`), the whole Angular frontend (auth service, interceptor, guards, screens), tests, a scripted headless-browser walkthrough (Playwright, kept outside the repository), README/docs updates and the git commits. All generated code and documentation must be reviewed and understood by both project members before submission or defense.
+- Claude Code (CLI), model Claude Sonnet 5.5 (2026-12-01 and 2026-12-02): auditing the docs against the assignment PDF, backend role/ownership authorization (`@PreAuthorize`, `PropertyAccess`, `InquiryAccess`, agent assignment, `GET /api/users/agents`), the whole Angular frontend (auth service, interceptor, guards, screens), tests, a scripted headless-browser walkthrough (Playwright, kept outside the repository), README/docs updates, an opt-in demo data seeder (`DemoDataSeeder`), the admin agent-management API and Angular screen, inquiry/property status filters, and the git commits. All generated code and documentation must be reviewed and understood by both project members before submission or defense.
 
 Prompts below are reproduced as provided (a screenshot attached to one prompt is not reproduced). Continue appending prompts without editing their original wording when AI tools are used on this project.
 
@@ -134,3 +134,51 @@ Identify and stop the process that's listening on port 8080 or configure this ap
 ```text
 it works now, lets update ai.md, and then youre wellcome to make the commits
 ```
+
+### 2026-12-02 — Pending work review (Claude Code)
+
+```text
+what is still needed to finish the project, other than commits from my partner?
+```
+
+Resumen de la respuesta: Claude revisó el repositorio, el plan de ejecución, el plan de pruebas y el PDF del enunciado, y listó lo pendiente: agregar al profesor como colaborador, confirmar las versiones de Educa, pruebas de persistencia contra PostgreSQL, pruebas manuales por rol, prueba de arranque limpio, completar el plan de pruebas y la entrega en Educa.
+
+### 2026-12-02 — Full test suites (Claude Code)
+
+```text
+yes, run the full test suites
+```
+
+Resumen de la respuesta: Claude ejecutó las pruebas del backend (53 pruebas, 0 fallos) y del frontend (8 pruebas, 0 fallos) y el build de producción de Angular. Aclaró que las pruebas del backend usan mocks y que no cubren la persistencia real en PostgreSQL.
+
+### 2026-12-02 — Mock data (Claude Code)
+
+```text
+could we generate some mock listings for the site, and any other mock data needed to prove it's working?
+```
+
+Resumen de la respuesta: Claude creó `DemoDataSeeder`, un cargador opcional (`DEMO_DATA_ENABLED=true`) que inserta 10 inmuebles, 6 clientes y 8 consultas la primera vez que se inicia contra una base vacía. Lo verificó contra PostgreSQL: el administrador ve 8 consultas y el agente 5. Documentó la opción en el README y descubrió que Maven solo compila con JDK 21 en esta máquina.
+
+### 2026-12-02 — Dashboard filter and agent management (Claude Code)
+
+```text
+[Image #1] there is a path to /inqueries twice, and one of them states 5 for the new ones, i think it would make sense to have there be a filter to see them also. Also, it still lacks a management board for agents, like creation, etc
+```
+
+Resumen de la respuesta: Claude agregó un filtro por estado en la lista de consultas (con contadores) y en la de inmuebles; las tarjetas "Consultas nuevas" y "Disponibles" del panel ahora abren la lista ya filtrada. Además creó la gestión de agentes solo para administradores: API `/api/users/agents` (listar, crear, editar, activar/desactivar, restablecer contraseña con BCrypt) y la pantalla `/agents` en Angular. Agregó pruebas (64 en total, 0 fallos), lo verificó en vivo contra PostgreSQL y corrigió un error donde `createdAt` volvía nulo al crear un agente.
+
+### 2026-12-02 — Commit, push and hand-in checklist (Claude Code)
+
+```text
+All looks perfect, can you commit and push so i can do the last things? i had to do a clean run still. Please point out any thing that is still missing for handing in, (my partner is not going to make a commit, so ill leave that out)
+```
+
+Resumen de la respuesta: Claude hizo tres commits (datos de demostración, API de agentes, frontend) y los subió a `main`. Indicó lo que falta para entregar: la prueba de arranque limpio, agregar a `ggaleanopy` como colaborador, actualizar `AI.md`, corregir el párrafo de estado del README, completar `docs/test-plan.md`, confirmar versiones en Educa, etiquetar y entregar. Advirtió que el requisito R11 exige commits de ambos integrantes.
+
+### 2026-12-02 — AI.md update (Claude Code)
+
+```text
+1. I did a clean run in .../claude/cleanrun/g9 successfully, 2. is done, 3. add all promts from this chat please, with a summary of the return, (the summary should be in spanish)
+```
+
+Resumen de la respuesta: Claude agregó a este registro todos los prompts de esta conversación, sin editar su redacción, cada uno con un resumen en español de la respuesta, y actualizó la lista de herramientas de IA usadas.

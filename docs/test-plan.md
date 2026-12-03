@@ -73,11 +73,11 @@ Status values: `Not started`, `In progress`, `Pass`, `Fail`, `Blocked`. Record r
 | T-26 / R12 | Clean-machine startup | Acceptance | Database, backend, and frontend run from documented instructions | Pass | Fresh clone on the development machine (Fedora 43), Podman Compose project name `g9clean` because an older copy was already running; started database, backend and frontend following only the README, no other fixes needed. Not tested on a second, different machine |
 | T-27 / extra | Agent management (ADMIN only) | API / integration | ADMIN creates, edits, deactivates and resets the password of AGENT accounts; ADMIN accounts untouchable; AGENT gets `403` | Pass | 6 MockMvc + 5 service tests; live: create 201 (BCrypt hash, `createdAt` set), duplicate email 409 on `email`, short password 400, new agent can log in, deactivated agent login 401, reset password: new works / old 401, agent session 403 |
 | T-28 / extra | Opt-in demo data seeder | Integration / manual | `DEMO_DATA_ENABLED=true` loads 10 properties, 6 clients, 8 inquiries once; ADMIN sees 8 inquiries, AGENT 5 | Pass | Verified live 2026-12-02 against PostgreSQL; no effect when the flag is off or data already exists |
-| T-29 / extra | Status filters and dashboard links | Manual | Inquiry and property lists filter by status; dashboard cards "Consultas nuevas" and "Disponibles" open the filtered list | In progress | Implemented; Angular build and 8 tests pass; not yet checked by clicking through in a browser |
+| T-29 / extra | Status filters and dashboard links | Manual | Inquiry and property lists filter by status; dashboard cards "Consultas nuevas" and "Disponibles" open the filtered list | Pass | Implemented; Angular build and 8 tests pass; checked by clicking through the UI as ADMIN and AGENT on 2026-12-02 (manual, tester's report) |
 
 ## Core acceptance workflows
 
-Items ticked below were verified through the live API on 2026-12-02 (script of 23 checks). The UI screens for the same flows were covered by the earlier headless Chromium walkthrough; a final manual click-through by the team before the defense is still pending.
+Items ticked below were verified through the live API on 2026-12-02 (script of 23 checks). The UI screens for the same flows were covered by the earlier headless Chromium walkthrough; the UI was also clicked through manually as both roles on 2026-12-02.
 
 ### ADMIN workflow
 
@@ -127,5 +127,5 @@ For each failure, capture the smallest reproducible input, expected result, actu
 - [ ] All required R1–R12 cases have passing evidence.
 - [ ] No known blocker remains in login, role enforcement, CRUD, inquiry workflow, or clean startup.
 - [x] Test commands and setup steps in README match the final repository (clean run 2026-12-02).
-- [ ] Full demo rehearsed with both role accounts and at least one intentional error case.
+- [x] Full demo rehearsed with both role accounts and at least one intentional error case (UI click-through 2026-12-02).
 - [ ] Both students can run the tests and explain representative backend, frontend, and security behavior.

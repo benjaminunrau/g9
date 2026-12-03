@@ -96,6 +96,8 @@ DEMO_AGENT_PASSWORD=Agent12345!
 | ADMIN | `admin@demo.test` | `Admin12345!` | Everything: create/delete properties, assign agents, delete clients, see all inquiries |
 | AGENT | `agent@demo.test` | `Agent12345!` | Edit only properties assigned to them; manage clients; work with inquiries on their properties |
 
+**Sample data (optional).** Set `DEMO_DATA_ENABLED=true` in `.env` to load 10 sample properties (all types, statuses and currencies), 6 clients and 8 inquiries on first start. It only runs when there are no properties or clients yet, and it assigns some properties to the demo AGENT so the ownership rules are visible (the agent sees 5 of the 8 inquiries; the admin sees all). To reload it, run `podman compose down -v` and start again.
+
 ### Run the backend
 
 From the project root:

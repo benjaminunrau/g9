@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 @Component
+@org.springframework.core.annotation.Order(1)
 public class DemoAccountSeeder implements ApplicationRunner {
 
     private final UserAccountRepository userAccountRepository;

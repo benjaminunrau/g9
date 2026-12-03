@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from './api-config';
-import { Agent, Client, ClientInput, Inquiry, InquiryInput, InquiryStatus, Property, PropertyInput } from './models';
+import { Agent, Client, ClientInput, Inquiry, InquiryInput, InquiryStatus, ManagedAgent, Property, PropertyInput } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class PropertiesApi {
@@ -47,5 +47,22 @@ export class InquiriesApi {
 export class AgentsApi {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<Agent[]> { return this.http.get<Agent[]>(`${API_BASE_URL}/api/users/agents`); }
+  private readonly url = `${API_BASE_URL}/api/users/agents`;
+
+  /** Active agents only (assignment dropdown). */
+  list(): Observable<Agent[]> { return this.http.get<Agent[]>(this.url); }
+  /** Every agent account, including deactivated ones (management screen). */
+  listAll(): Observable<ManagedAgent[]> { return this.http.get<ManagedAgent[]>(`${this.url}/all`); }
+  create(input: { fullName: string; email: string; password: string }): Observable<ManagedAgent> {
+    return this.http.post<ManagedAgent>(this.url, input);
+  }
+  update(id: string, input: { fullName: string; email: string }): Observable<ManagedAgent> {
+    return this.http.put<ManagedAgent>(`${this.url}/${id}`, input);
+  }
+  setActive(id: string, active: boolean): Observable<ManagedAgent> {
+    return this.http.patch<ManagedAgent>(`${this.url}/${id}/active`, { active });
+  }
+  resetPassword(id: string, password: string): Observable<void> {
+    return this.http.put<void>(`${this.url}/${id}/password`, { password });
+  }
 }

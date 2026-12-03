@@ -70,6 +70,15 @@ export interface Agent {
   email: string;
 }
 
+export interface ManagedAgent {
+  id: string;
+  fullName: string;
+  email: string;
+  role: Role;
+  active: boolean;
+  createdAt: string;
+}
+
 export interface ApiError {
   status: number;
   message: string;

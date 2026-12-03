@@ -24,10 +24,10 @@ interface Counts {
       @if (counts(); as c) {
         <div class="stats">
           <a class="card stat" routerLink="/properties"><strong>{{ c.properties }}</strong><span>Inmuebles</span></a>
-          <a class="card stat" routerLink="/properties"><strong>{{ c.available }}</strong><span>Disponibles</span></a>
+          <a class="card stat" routerLink="/properties" [queryParams]="{ status: 'AVAILABLE' }"><strong>{{ c.available }}</strong><span>Disponibles</span></a>
           <a class="card stat" routerLink="/clients"><strong>{{ c.clients }}</strong><span>Clientes</span></a>
           <a class="card stat" routerLink="/inquiries"><strong>{{ c.inquiries }}</strong><span>Consultas</span></a>
-          <a class="card stat" routerLink="/inquiries"><strong>{{ c.newInquiries }}</strong><span>Consultas nuevas</span></a>
+          <a class="card stat" routerLink="/inquiries" [queryParams]="{ status: 'NEW' }"><strong>{{ c.newInquiries }}</strong><span>Consultas nuevas</span></a>
         </div>
       }
     </app-state>

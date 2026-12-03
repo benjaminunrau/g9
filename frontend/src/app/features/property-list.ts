@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toApiError } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
 import { PropertiesApi } from '../core/crm-api';
@@ -68,7 +68,11 @@ export class PropertyListComponent implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly properties = signal<Property[]>([]);
-  protected readonly statusFilter = signal('');
+  protected readonly statusFilter = signal(
+    this.statuses.some((s) => s.value === inject(ActivatedRoute).snapshot.queryParamMap.get('status'))
+      ? (inject(ActivatedRoute).snapshot.queryParamMap.get('status') as string)
+      : '',
+  );
   protected readonly visible = computed(() => {
     const filter = this.statusFilter();
     return filter ? this.properties().filter((p) => p.status === filter) : this.properties();

@@ -14,6 +14,9 @@ import { ROLE_LABELS } from '../core/labels';
         <a routerLink="/properties" routerLinkActive="active">Inmuebles</a>
         <a routerLink="/clients" routerLinkActive="active">Clientes</a>
         <a routerLink="/inquiries" routerLinkActive="active">Consultas</a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/agents" routerLinkActive="active">Agentes</a>
+        }
       </nav>
       <div class="topbar__user">
         <span>{{ auth.user()?.fullName }} · {{ roleLabel() }}</span>

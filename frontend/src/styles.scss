@@ -100,3 +100,7 @@ td select { min-width: 150px; }
   .content { padding: 1rem; }
   .details { grid-template-columns: 1fr; }
 }
+
+.badge--off { background: #eceeed; color: var(--muted); }
+.notice { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 6px; background: var(--soft-accent); color: var(--accent); }
+.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font: inherit; }

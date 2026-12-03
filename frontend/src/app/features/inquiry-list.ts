@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toApiError } from '../core/api-error';
 import { InquiriesApi } from '../core/crm-api';
 import { entries, INQUIRY_STATUS_LABELS } from '../core/labels';
@@ -9,22 +10,29 @@ import { StateComponent } from '../shared/state';
 
 @Component({
   selector: 'app-inquiry-list',
-  imports: [StateComponent, RouterLink, DatePipe],
+  imports: [StateComponent, RouterLink, DatePipe, FormsModule],
   template: `
     <div class="page-head">
       <h1>Consultas</h1>
       <a class="btn btn--primary" routerLink="/inquiries/new">Nueva consulta</a>
     </div>
+    <div class="filters">
+      <label for="statusFilter">Estado</label>
+      <select id="statusFilter" [ngModel]="statusFilter()" (ngModelChange)="setFilter($event)">
+        <option value="">Todas ({{ inquiries().length }})</option>
+        @for (s of statuses; track s.value) { <option [value]="s.value">{{ s.label }} ({{ countOf(s.value) }})</option> }
+      </select>
+    </div>
     @if (actionError()) { <p class="form-error" role="alert">{{ actionError() }}</p> }
     <app-state [loading]="loading()" [error]="error()" (retry)="load()">
-      @if (inquiries().length === 0) {
+      @if (visible().length === 0) {
         <p class="empty">No hay consultas para mostrar.</p>
       } @else {
         <div class="table-wrap">
           <table>
             <thead><tr><th>Inmueble</th><th>Cliente</th><th>Notas</th><th>Fecha</th><th>Estado</th></tr></thead>
             <tbody>
-              @for (i of inquiries(); track i.id) {
+              @for (i of visible(); track i.id) {
                 <tr>
                   <td><a [routerLink]="['/properties', i.propertyId]">{{ i.propertyTitle }}</a></td>
                   <td>{{ i.clientName }}</td>
@@ -47,12 +55,33 @@ import { StateComponent } from '../shared/state';
 })
 export class InquiryListComponent implements OnInit {
   private readonly api = inject(InquiriesApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly statuses = entries(INQUIRY_STATUS_LABELS);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   protected readonly inquiries = signal<Inquiry[]>([]);
+  // The dashboard links here with ?status=NEW; ignore unknown values.
+  protected readonly statusFilter = signal(
+    this.statuses.some((s) => s.value === this.route.snapshot.queryParamMap.get('status'))
+      ? (this.route.snapshot.queryParamMap.get('status') as string)
+      : '',
+  );
+  protected readonly visible = computed(() => {
+    const filter = this.statusFilter();
+    return filter ? this.inquiries().filter((i) => i.status === filter) : this.inquiries();
+  });
+
+  protected countOf(status: string): number {
+    return this.inquiries().filter((i) => i.status === status).length;
+  }
+
+  protected setFilter(value: string): void {
+    this.statusFilter.set(value);
+    void this.router.navigate([], { queryParams: { status: value || null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
 
   ngOnInit(): void {
     this.load();

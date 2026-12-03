@@ -26,6 +26,12 @@ export const routes: Routes = [
       { path: 'clients', title: 'Clientes', loadComponent: () => import('./features/client-list').then((m) => m.ClientListComponent) },
       { path: 'clients/new', title: 'Nuevo cliente', loadComponent: () => import('./features/client-form').then((m) => m.ClientFormComponent) },
       { path: 'clients/:id/edit', title: 'Editar cliente', loadComponent: () => import('./features/client-form').then((m) => m.ClientFormComponent) },
+      {
+        path: 'agents',
+        title: 'Agentes',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () => import('./features/agent-list').then((m) => m.AgentListComponent),
+      },
       { path: 'inquiries', title: 'Consultas', loadComponent: () => import('./features/inquiry-list').then((m) => m.InquiryListComponent) },
       { path: 'inquiries/new', title: 'Nueva consulta', loadComponent: () => import('./features/inquiry-form').then((m) => m.InquiryFormComponent) },
     ],

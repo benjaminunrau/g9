@@ -182,3 +182,19 @@ Resumen de la respuesta: Claude hizo tres commits (datos de demostración, API d
 ```
 
 Resumen de la respuesta: Claude agregó a este registro todos los prompts de esta conversación, sin editar su redacción, cada uno con un resumen en español de la respuesta, y actualizó la lista de herramientas de IA usadas.
+
+### 2026-12-02 — README update and Spanish translation (Claude Code)
+
+```text
+Update the readme please, and also translate it to spanish, as also 2. The educa versions have been checked and are aokay
+```
+
+Resumen de la respuesta: Claude reescribió `README.md` (estado actual, funcionalidades, versiones confirmadas con Educa, pasos de arranque con cuentas y datos de demostración, nota sobre JDK 21), creó `README.es.md` como traducción al español, marcó como hechos los puntos correspondientes del plan de ejecución y subió los cambios.
+
+### 2026-12-02 — Test plan (Claude Code)
+
+```text
+fill in the test plan, clean-run was run on fedora too, as sadly my partners computer has had some issues, which is why she couldnt test it, as its the same system as the development system, there was no needs to fix anything other than having to use -p g9clean because there was already an older copy on the machine.the test was completed with " fresh clone on development machine"
+```
+
+Resumen de la respuesta: Claude ejecutó una verificación en vivo contra PostgreSQL (23 comprobaciones: CRUD, flujo de consultas, errores 400/401/403/404/409, CORS) y revisó la separación en capas; con eso completó `docs/test-plan.md` (entorno Fedora 43, estados de cada prueba, listas de verificación y registro de ejecuciones, incluida la prueba de arranque limpio). Dejó como bloqueado el requisito R11 (commits de ambos integrantes) y como pendiente la revisión manual de los filtros en el navegador.

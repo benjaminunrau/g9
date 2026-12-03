@@ -64,6 +64,19 @@ public class UserAccountEntity {
         this.active = active;
     }
 
+    public void updateProfile(String fullName, String email) {
+        this.fullName = fullName;
+        this.email = email;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public UUID getId() {
         return id;
     }

@@ -8,6 +8,7 @@ import py.una.crm.client.ClientNotFoundException;
 import py.una.crm.inquiry.InquiryNotFoundException;
 import py.una.crm.property.PropertyNotFoundException;
 import py.una.crm.user.AgentNotFoundException;
+import py.una.crm.user.EmailAlreadyUsedException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -82,6 +83,13 @@ public class ApiExceptionHandler {
             AgentNotFoundException exception,
             HttpServletRequest request) {
         return errorResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    ResponseEntity<ApiErrorResponse> handleEmailAlreadyUsed(
+            EmailAlreadyUsedException exception,
+            HttpServletRequest request) {
+        return errorResponse(HttpStatus.CONFLICT, exception.getMessage(), request, Map.of("email", "Email already registered"));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

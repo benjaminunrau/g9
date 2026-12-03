@@ -9,5 +9,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccountEntity, 
 
     Optional<UserAccountEntity> findByEmailIgnoreCase(String email);
 
+    java.util.List<UserAccountEntity> findByRoleOrderByFullNameAsc(UserRole role);
+
     java.util.List<UserAccountEntity> findByRoleAndActiveTrueOrderByFullNameAsc(UserRole role);
 }
